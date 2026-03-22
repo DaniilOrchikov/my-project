@@ -1,0 +1,22 @@
+const mongoose = require('mongoose');
+
+const QuestionSchema = new mongoose.Schema({
+    type: { type: String, enum: ['text', 'image'], required: true },
+    text: { type: String, required: true },
+    imageUrl: { type: String },
+    options: [{ type: String, required: true }],
+    correctAnswers: [{ type: String, required: true }], // для множественного выбора
+    points: { type: Number, default: 1 },
+    timeLimit: { type: Number, default: 30 } // секунд на вопрос
+});
+
+const QuizSchema = new mongoose.Schema({
+    title: { type: String, required: true },
+    description: { type: String },
+    category: { type: String },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    questions: [QuestionSchema],
+    createdAt: { type: Date, default: Date.now }
+});
+
+module.exports = mongoose.model('Quiz', QuizSchema);

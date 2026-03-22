@@ -1,0 +1,31 @@
+import axios from 'axios'
+import io from 'socket.io-client'
+
+const api = axios.create({
+    baseURL: '/api',
+    headers: { 'Content-Type': 'application/json' }
+})
+
+// Интерсептор для добавления токена (уже есть в AuthContext, но на всякий случай)
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('token')
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+})
+
+export const socket = (token) => {
+    return io('/', {
+        auth: { token }
+    })
+}
+
+export const historyAPI = {
+    getMyHistory: () => api.get('/history/my'),
+    getOrganizedHistory: () => api.get('/history/organized'),
+    getGameDetails: (gameId) => api.get(`/history/game/${gameId}`),
+    getStats: () => api.get('/history/stats')
+};
+
+export default api;

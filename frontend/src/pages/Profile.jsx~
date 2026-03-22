@@ -1,0 +1,73 @@
+import React, { useEffect, useState } from 'react'
+import { Card, Spinner, Alert, Table } from 'react-bootstrap'
+import { useAuth } from '../context/AuthContext'
+import api from '../api'
+
+const Profile = () => {
+    const { user } = useAuth()
+    const [history, setHistory] = useState(null)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+        // Загружаем историю только для организатора, так как для участника эндпоинт отсутствует
+        if (user.role === 'organizer') {
+            const fetchHistory = async () => {
+                try {
+                    const { data } = await api.get('/quizzes/my')
+                    setHistory(data)
+                } catch (err) {
+                    setError('Не удалось загрузить историю')
+                } finally {
+                    setLoading(false)
+                }
+            }
+            fetchHistory()
+        } else {
+            setLoading(false)
+        }
+    }, [user])
+
+    if (loading) return <Spinner animation="border" />
+    if (error) return <Alert variant="danger">{error}</Alert>
+
+    return (
+        <Card>
+            <Card.Body>
+                <h3>Профиль</h3>
+                <p><strong>Имя:</strong> {user.username}</p>
+                <p><strong>Email:</strong> {user.email}</p>
+                <p><strong>Роль:</strong> {user.role === 'organizer' ? 'Организатор' : 'Участник'}</p>
+
+                {user.role === 'organizer' ? (
+                    <>
+                        <h4>Мои квизы</h4>
+                        {history?.length ? (
+                            <Table striped bordered>
+                                <thead>
+                                <tr><th>Название</th><th>Категория</th><th>Вопросов</th></tr>
+                                </thead>
+                                <tbody>
+                                {history.map(quiz => (
+                                    <tr key={quiz._id}>
+                                        <td>{quiz.title}</td>
+                                        <td>{quiz.category}</td>
+                                        <td>{quiz.questions.length}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </Table>
+                        ) : <p>Нет созданных квизов</p>}
+                    </>
+                ) : (
+                    <>
+                        <h4>История участия</h4>
+                        <Alert variant="info">Функция будет доступна в следующих версиях.</Alert>
+                    </>
+                )}
+            </Card.Body>
+        </Card>
+    )
+}
+
+export default Profile

@@ -1,0 +1,2 @@
+import QuizForm from './QuizForm'
+export default () => <QuizForm isEdit={false} />

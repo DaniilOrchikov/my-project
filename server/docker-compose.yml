@@ -1,0 +1,32 @@
+services:
+  mongodb:
+    image: mongo:6
+    container_name: quiz-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+      # Можно задать базу данных по умолчанию
+      MONGO_INITDB_DATABASE: quizapp
+
+  server:
+    build: .
+    container_name: quiz-server
+    restart: always
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongodb
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://root:example@mongodb:27017/quizapp?authSource=admin
+      - JWT_SECRET=your_super_secret_key_change_me
+    env_file:
+      - .env
+
+volumes:
+  mongodb_data:
